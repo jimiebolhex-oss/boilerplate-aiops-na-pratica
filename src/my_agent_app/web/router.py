@@ -40,7 +40,7 @@ def _summary(markdown_text: str) -> str:
 
 @router.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    return templates.TemplateResponse("home.html", {"request": request})
+    return templates.TemplateResponse(request, "home.html")
 
 
 @router.get("/reports", response_class=HTMLResponse)
@@ -61,9 +61,7 @@ async def reports_list(request: Request):
         for r in reports
     ]
 
-    return templates.TemplateResponse(
-        "reports_list.html", {"request": request, "reports": enriched}
-    )
+    return templates.TemplateResponse(request, "reports_list.html", {"reports": enriched})
 
 
 @router.get("/reports/{report_id}", response_class=HTMLResponse)
@@ -81,9 +79,9 @@ async def report_detail(report_id: str, request: Request):
         raise HTTPException(status_code=404, detail="Relatório não encontrado")
 
     return templates.TemplateResponse(
+        request,
         "report_detail.html",
         {
-            "request": request,
             "report": report,
             "html_content": _to_html(report.markdown),
             "fix_html_content": _to_html(report.fix_result) if report.fix_result else None,
