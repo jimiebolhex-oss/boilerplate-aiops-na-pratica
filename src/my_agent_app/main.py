@@ -45,6 +45,7 @@ def _get_collection_interval() -> int:
 async def lifespan(app: FastAPI):
     engine = create_async_engine(get_database_url())
     sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
+    app.state.sessionmaker = sessionmaker
 
     interval = _get_collection_interval()
     handler = EventHandler(sessionmaker=sessionmaker)

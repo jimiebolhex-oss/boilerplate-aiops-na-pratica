@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Notificação Discord após análise completa
-O sistema SHALL enviar uma notificação no Discord após a persistência bem-sucedida de um relatório com status `COMPLETO`. A mensagem SHALL conter: ID do relatório, resumo da causa raiz e link funcional para o relatório na interface web. A mensagem SHALL ser em texto simples (sem embed). Relatórios com status `INCOMPLETO` não SHALL gerar notificação.
+O sistema SHALL enviar uma notificação no Discord após a persistência bem-sucedida de um relatório com status `COMPLETO`. A mesma função `send_discord_notification` SHALL ser reutilizada para notificar o resultado da correção, recebendo o resumo adequado ao contexto (análise ou correção). A mensagem SHALL conter: ID do relatório, resumo e link funcional para o relatório na interface web. A mensagem SHALL ser em texto simples (sem embed). Relatórios com status `INCOMPLETO` não SHALL gerar notificação.
 
 #### Scenario: Relatório completo com Discord configurado
 - **WHEN** um relatório é finalizado com status `COMPLETO` e as variáveis `DISCORD_BOT_TOKEN` e `DISCORD_CHANNEL_ID` estão configuradas
@@ -10,6 +10,14 @@ O sistema SHALL enviar uma notificação no Discord após a persistência bem-su
 #### Scenario: Relatório incompleto
 - **WHEN** um relatório é finalizado com status `INCOMPLETO`
 - **THEN** o sistema não envia notificação Discord
+
+#### Scenario: Correção concluída com sucesso
+- **WHEN** a correção é finalizada com status `CORRIGIDO`
+- **THEN** o sistema envia notificação Discord reutilizando `send_discord_notification` com resumo do resultado da correção
+
+#### Scenario: Correção com falha
+- **WHEN** a correção é finalizada com status `FALHA_CORRECAO`
+- **THEN** o sistema envia notificação Discord reutilizando `send_discord_notification` com resumo da falha
 
 ### Requirement: Configuração via variáveis de ambiente
 O sistema SHALL usar as variáveis de ambiente `DISCORD_BOT_TOKEN`, `DISCORD_CHANNEL_ID` e `APP_BASE_URL` para configuração do bot Discord. `APP_BASE_URL` SHALL ter valor padrão `http://localhost:8000`.

@@ -76,7 +76,7 @@ Os eventos coletados em um ciclo SHALL ser agrupados e entregues como lista úni
 - **THEN** o EventHandler SHALL NOT ser chamado e o sistema aguarda o próximo ciclo
 
 ### Requirement: EventHandler async com sessionmaker
-O sistema SHALL implementar uma classe `EventHandler` com método **async** que recebe a lista de eventos no contrato de saída e um `async_sessionmaker` injetado no construtor. O `EventCollector` SHALL chamar o handler com `await`. A implementação inicial do PRD 001 (log no stdout) SHALL ser substituída pelo pipeline de análise do PRD 002.
+O sistema SHALL implementar a classe `EventHandler` com método **async** `handle(events: list[dict])` que orquestra o pipeline completo de análise: deduplicação de eventos por UID, criação de relatório com status EM_ANALISE, disparo do agente de análise via `asyncio.create_task`. O `async_sessionmaker` SHALL ser injetado no construtor para acesso ao banco de dados. O `EventCollector` SHALL chamar o handler com `await`.
 
 #### Scenario: Handler é chamado de forma assíncrona
 - **WHEN** o EventCollector possui eventos para entregar ao handler
@@ -85,6 +85,14 @@ O sistema SHALL implementar uma classe `EventHandler` com método **async** que 
 #### Scenario: Handler recebe sessionmaker no construtor
 - **WHEN** o EventHandler é instanciado
 - **THEN** o construtor SHALL receber `async_sessionmaker` como parâmetro para acesso ao banco de dados
+
+#### Scenario: Handler orquestra pipeline de análise
+- **WHEN** o handler recebe eventos novos (não deduplicados)
+- **THEN** SHALL criar relatório com status EM_ANALISE, registrar os event_uids e disparar análise em background via asyncio.create_task
+
+#### Scenario: Coleta não bloqueia durante análise
+- **WHEN** o agente está executando análise de um batch de eventos
+- **THEN** o próximo ciclo de coleta SHALL executar normalmente sem aguardar a conclusão da análise
 
 ### Requirement: Resiliência a falhas de conectividade
 O sistema SHALL tratar erros de conexão com o cluster sem interromper o loop de coleta. Erros SHALL ser registrados no log e a coleta SHALL ser tentada novamente no próximo ciclo.

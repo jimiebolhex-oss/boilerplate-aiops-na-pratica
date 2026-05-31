@@ -56,11 +56,8 @@ class EventCollector:
         for event in events:
             ts = self._get_event_timestamp(event)
             if ts is None:
-                metadata = event.get("metadata", {})
-                logger.warning(
-                    "Evento %s descartado: sem timestamp válido",
-                    metadata.get("uid", "unknown"),
-                )
+                uid = event.get("metadata", {}).get("uid", "unknown")
+                logger.warning("Evento %s descartado: sem timestamp válido", uid)
                 continue
             if ts >= cutoff:
                 filtered.append(event)
@@ -70,12 +67,11 @@ class EventCollector:
         ts = self._get_event_timestamp(event)
         metadata = event.get("metadata", {})
         involved = event.get("involvedObject") or event.get("regarding") or {}
-        message = event.get("message") or event.get("note")
         return {
             "uid": metadata.get("uid"),
             "type": "Warning",
             "reason": event.get("reason"),
-            "message": message,
+            "message": event.get("message") or event.get("note"),
             "namespace": metadata.get("namespace"),
             "involved_object": {
                 "kind": involved.get("kind"),
@@ -90,7 +86,6 @@ class EventCollector:
             minutes=self._interval_minutes,
             seconds=CLOCK_DRIFT_MARGIN_SECONDS,
         )
-
         raw_events = await asyncio.to_thread(self._collect_events)
         events = self._filter_by_time(raw_events, cutoff)
 

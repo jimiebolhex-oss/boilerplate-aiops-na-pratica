@@ -27,7 +27,7 @@ services:
   mcp-kubernetes:
     image: mcp/kubernetes:latest
     volumes:
-      - ${HOME}/.kube:/home/appuser/.kube
+      - ${HOME}/.kube/config-docker:/home/appuser/.kube/config
     environment:
       ENABLE_UNSAFE_STREAMABLE_HTTP_TRANSPORT: 1
       PORT: 3001

@@ -47,6 +47,9 @@ O codigo da aplicacao fica em `src/my_agent_app/` e e empacotado via hatchling (
 | `EVENT_COLLECTION_INTERVAL_MINUTES` | Intervalo em minutos entre coletas de eventos Kubernetes | `3` |
 | `AGENT_MAX_ITERATIONS` | Limite de chamadas de tools do agente de analise | `25` |
 | `MCP_KUBERNETES_URL` | URL do MCP Server Kubernetes (Flux159) | `http://localhost:3001/mcp` |
+| `DISCORD_BOT_TOKEN` | Token do bot Discord para notificacoes (opcional) | (vazio) |
+| `DISCORD_CHANNEL_ID` | ID do canal Discord para envio de notificacoes (opcional) | (vazio) |
+| `APP_BASE_URL` | URL base da interface web para links nas notificacoes | `http://localhost:8000` |
 
 ## Infraestrutura (docker-compose)
 
