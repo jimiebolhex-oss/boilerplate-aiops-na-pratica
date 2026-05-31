@@ -19,7 +19,7 @@ class EventHandler:
         async with self._sessionmaker() as session:
             result = await session.execute(
                 select(Report.event_uids).where(
-                    Report.status != ReportStatus.CORRIGIDO.value,
+                    Report.status.notin_([ReportStatus.CORRIGIDO.value, ReportStatus.INCOMPLETO.value]),
                     Report.event_uids.overlap(uids),
                 )
             )
